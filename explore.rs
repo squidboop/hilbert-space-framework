@@ -105,3 +105,46 @@ impl InnerProductSpace for ContinuousFn {
         acc * h / 3.0
     }
 }
+
+// 3rd lecture
+// Schwar;z Inequality and the Norm
+// Theorem 2.1: |⟨x,y⟩| ≤ ||x|| ||y||
+fn schwarz_holds<V: InnerProductSpace>(x: &V, y: &V) -> bool {
+    x.inner(y).abs() <= x.norm() * y.norm() + 1e-9 // tolerance for float
+}
+// Schwar'z inequality is the engine behind most Hilbert space results.
+// Bessel's inequality (4.1), the Riesz representation theorem (4.2), and
+// existence of orthogonal projects all trace back to it. In code terms,
+// it's the guarantee that our `inner()` method can't blow up relative to
+// our `norm()`.
+// theorem 2.2: every inner product space is a normed vector space with
+// || x || = sqrt(⟨x,x⟩).
+
+// 1. ||x|| = 0 <> x = 0 - comes directly from axiom(d)
+// 2. ||λx|| = |λ| ||x|| -> comes from linearity + conjugate symmetry:
+// // ||λx||² = <λx, λx> = λ·conj(λ)·<x,x> = |λ|² ||x||²
+// // so ||λx|| = |λ| ||x||
+
+// Triangle Inequality ||x+y|| <= ||x|| + ||y||:
+// ||x+y||² = <x+y, x+y>
+//          = <x,x> + 2Re<x,y> + <y,y>       [expansion]
+//         ≤ <x,x> + 2|<x,y>| + <y,y>         [Re z ≤ |z|]
+//         ≤ ||x||² + 2||x||||y|| + ||y||²    [Schwarz!]
+//          = (||x|| + ||y||)²
+
+// Critical: the step marked [Schwarz!] is exactly where Schwarz's inequality
+// is used. Here:
+let inner_xy = x.inner(y); assert!(inner_xy.abs() <= x.norm()*y.norm()); // this is the "glue" that makes triangle inequality true.
+
+// 4th lecture
+// Parallelogram law and Pythagorean Formula
+// Theorem 2.3: (Parallelogram law): ||x+y||² + ||x-y||² = 2(||x||² + ||y||²)
+fn parallelogram_law_holds<V: InnerProductSpace>(x: &V, y: &V) -> bool {
+    let lhs = (x.clone()+y.clone()).norm().powi(2) + (x.clone()-y.clone()).norm().powi(2);
+    let rhs = 2.0 * (x.norm().powi(2) + y.norm().powi(2));
+    (lhs - rhs).abs() < 1e-9
+}
+
+// The parallelogram law characterizes norms that come from inner products. if
+// our norm doesn't satisfy it (for example, the L^p norm for p ≠ 2), it cannot
+// come from an inner product.
